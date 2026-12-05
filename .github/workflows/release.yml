@@ -31,8 +31,9 @@ jobs:
           prefix="failurelens-ai-$version"
           git archive --format=zip --prefix="$prefix/" -o "dist/$prefix.zip" HEAD
           git archive --format=tar.gz --prefix="$prefix/" -o "dist/$prefix.tar.gz" HEAD
-          git archive --format=tar.gz -o "dist/$prefix-compose.tar.gz" HEAD docker-compose.yml .env.example INSTALLATION.md api web fixtures knowledge
+          git archive --format=tar.gz -o "dist/$prefix-compose.tar.gz" HEAD LICENSE docker-compose.yml .env.example INSTALLATION.md api web fixtures knowledge
           cp -a web/.next/standalone/. frontend/
+          cp LICENSE frontend/LICENSE
           cp -a web/public frontend/public
           cp -a web/.next/static frontend/.next/static
           tar -czf "dist/$prefix-frontend-linux-x64.tar.gz" -C frontend .
@@ -57,7 +58,13 @@ jobs:
           path: dist
       - run: |
           (cd dist && sha256sum --check SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease --title "FailureLens AI $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          if gh release view "$GITHUB_REF_NAME" --json tagName >/dev/null 2>&1; then
+            mkdir -p published
+            gh release download "$GITHUB_REF_NAME" --dir published
+            (cd published && sha256sum --check SHA256SUMS)
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease --title "FailureLens AI $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          fi
           python3 scripts/cdn.py "$GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
