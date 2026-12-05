@@ -304,3 +304,97 @@ flowchart TB
 - [Frontend and interactions](docs/frontend.md)
 - [Persistence](DATA_MODEL.md)
 - [Deployment and release](DEPLOYMENT.md)
+
+## 13. Research and evidence invariants
+
+### Identifier ownership
+
+| Identifier | Scope | Consumers |
+| --- | --- | --- |
+| Company ID | Database | Research start, report association |
+| CIK | SEC identity and fixture lookup | Company catalog and boxed replay |
+| Run ID | Research execution | Artifact API, progress socket, assistant context |
+| Source ID | Source row within a run | Evidence provenance and original document metadata |
+| Evidence database ID | Evidence row | Direct artifact lookup and SQLAlchemy relations |
+| Evidence key | Human-readable key within a run | Claims, chart points, events and drawer lookup |
+| Conversation ID | Conversation within a run | Related assistant turns |
+| Message ID | Stored message within a conversation | Speech request for the selected assistant turn |
+
+Run IDs and source IDs are generated strings suitable for locating stored records. Authorization is a separate concern. The current API lacks ownership checks and must stay inside an operator-controlled boundary. CIK is kept as a string; preserving its format prevents numeric coercion from silently changing the intended SEC identity.
+
+### Provenance handoff
+
+```mermaid
+flowchart LR
+    Filing["Filing or company fact"] --> Metadata["Source metadata and content hash"]
+    Metadata --> Record["Evidence excerpt and key"]
+    Record --> Event["Event or disclosed metric"]
+    Record --> Claim["Claim citations"]
+    Event --> Outcome["Outcome and timing"]
+    Claim --> Verify["Verification gate"]
+    Verify --> Report
+    Outcome --> Report
+    Record --> Assistant["Run-scoped assistant"]
+```
+
+- `_xbrl_points` labels selected raw USD observations and builds source metadata. Its formatted text is an extract from structured facts.
+- `add_evidence` handles stored source and excerpt records with a content hash. Quotation offsets describe the stored text.
+- `verify_claim` checks membership and numeric tokens against a run's selected evidence. A valid key is necessary but cannot prove entailment by itself.
+- `verify_claims_node` retains approved claims for the report and puts rejected candidates in the graph's audit state.
+- The outcome classifier requires a verified event with citations for a hard classification. Stress rules can retain supporting metrics without assigning a failure label.
+- The assistant carries only selected evidence into its bounded context, then validates citation IDs before returning an answer.
+
+These invariants limit propagation of unsupported output. They do not settle disputed interpretations or substitute for examining an original filing. See [financial methodology](docs/financial.md).
+
+### Parallel execution and persistence
+
+Collection fans out into extraction and financial computation. Each branch owns its outputs. Node statuses use a map reducer, and graph errors append to a list. The join waits before calculating outcome and inflections. Local event extraction and deterministic calculation can degrade independently. Inspect staged progression before diagnosing an overall partial status.
+
+```mermaid
+sequenceDiagram
+    participant R as Runner
+    participant G as LangGraph
+    participant S as SQLAlchemy
+    R->>S: Mark run running
+    R->>G: Invoke with company and initial state
+    par Event branch
+        G->>G: Parse dated evidence events
+    and Financial branch
+        G->>G: Derive financial points
+    end
+    G->>G: Assess, propose, verify, match and write
+    G-->>R: Return final state
+    R->>S: Persist artifacts and completion
+```
+
+The node wrappers make progress visible in the database. The WebSocket reads snapshots and sends an update when the serialized payload changes. The browser can poll status and reload artifacts during progress. A reconnect resumes observation of the existing run; the API has no durable background recovery if the worker process has stopped.
+
+### Failure classification
+
+| Failure location | Observable symptom | Safe verification |
+| --- | --- | --- |
+| Company route | Empty response or incorrect selected identity | Confirm the query and CIK using the saved catalog |
+| Run submission | 404 with no stored company | Resolve the company first or choose a bundled replay case |
+| Database startup | API remains unavailable | Review dependency health and database connection handling |
+| Fixture resolution | Terminal result with fixture error | Check mount and case identity, then read the fixture file |
+| Live data source | Partial results or stage error | Inspect provider configuration with keys redacted |
+| Evidence drawer | Loading or explicit unavailable panel | Confirm evidence key and requested run ID |
+| Assistant text | Conservative fallback or provider error | Verify stored run data and compare citations |
+| Voice | Unsupported input or unavailable provider | Compare MIME, duration and model settings, then use text |
+| Deployment | Static pages work and interactive runtime is absent | Verify separate host readiness before adding an API link |
+
+## 14. Architecture review checklist
+
+When changing a route, check request validation, response shape and all browser clients. Validate one successful result and one unavailable result against the exact endpoint. Preserve error details for operator diagnosis and avoid leaking credentials or private text to shared logs.
+
+When changing a graph node, identify which inputs are optional and which fields it owns. Check the graph with supplied state and with missing provider data. Evaluate the branch that retries claims and the branch that proceeds directly. When changing derivation rules, report the supporting unit and time period and preserve the disclosed source measure.
+
+When changing frontend state or evidence controls, inspect keyboard operation, report output and mode disclosure. Run mobile and desktop views using the same fixture and cite an evidence receipt. Repeat with the API stopped to test fallback.
+
+When changing the public site, check the Pages artifact and live endpoint independently. Verify static asset links, canonical subpaths and structured-data references. When changing release packaging, compare exact the tagged sources, archive member lists and checksums. Do not distribute recording caches or private data.
+
+### Deployment boundaries and deferred infrastructure
+
+The current SQLAlchemy metadata initialization can create an empty schema. A production schema change needs a migration plan outside this prototype's startup hook. The Docker stack has Redis and a PostgreSQL image that supports pgvector. The current research path uses database polling and local knowledge. Any future broadcast or semantic retrieval needs measurable parity against these paths and scoped evidence isolation.
+
+The public host runs the project description and documentation. WebSocket, SSE, Docker, account keys and durable records belong on a separately authorized runtime. A real deployment requires authenticated access, network restrictions, rate and budget controls, operational backups and recovery evidence.
