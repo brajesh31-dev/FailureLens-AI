@@ -1,4 +1,4 @@
-"""Compare HTTPS jsDelivr responses with assets from the checked-out release."""
+"""Compare HTTPS jsDelivr responses with the exact Git blobs from a release tag."""
 
 import argparse
 import re
@@ -20,19 +20,21 @@ parser.add_argument("tag")
 args = parser.parse_args()
 if not re.fullmatch(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", args.tag):
     parser.error("expected a version tag")
-def revision(ref):
-    return subprocess.check_output(["git", "rev-parse", ref], cwd=ROOT, text=True).strip()
 
-if revision(f"refs/tags/{args.tag}^{{commit}}") != revision("HEAD"):
-    parser.error("check out the release tag before verifying CDN bytes")
+ref = f"refs/tags/{args.tag}"
+commit = subprocess.check_output(
+    ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"], cwd=ROOT, text=True
+).strip()
+print(f"Verifying CDN assets for {args.tag} at {commit}")
 
 for asset, mime in ASSETS.items():
+    expected = subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{asset}"], cwd=ROOT)
     url = f"https://cdn.jsdelivr.net/gh/brajesh31-dev/FailureLens-AI@{args.tag}/{asset}"
     for attempt in range(6):
         try:
             with urlopen(url, timeout=20) as response:
-                assert response.headers.get_content_type() == mime
-                assert response.read() == (ROOT / asset).read_bytes()
+                assert response.headers.get_content_type() == mime, url
+                assert response.read() == expected, f"CDN bytes differ from {commit}:{asset}"
             print(url)
             break
         except (OSError, AssertionError):
