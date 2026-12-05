@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101b29">
+  <meta name="description" content="Run FailureLens AI in replay mode and find the architecture, API and deployment guides.">
+  <meta name="author" content="Brajesh Kumar">
+  <link rel="canonical" href="https://brajesh31-dev.github.io/FailureLens-AI/guide.html">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Installation and documentation | FailureLens AI</title>
+</head>
+<body>
+  <main>
+    <nav aria-label="Project"><a href="./">FailureLens AI</a></nav>
+    <h1>Installation and documentation</h1>
+    <section>
+      <h2>Run the replay demonstration</h2>
+      <ol>
+        <li>Install Docker with the Compose plugin and open the repository root in a terminal.</li>
+        <li>Run <code>docker compose config --quiet</code> and then <code>docker compose up --build -d</code>.</li>
+        <li>Open <code>http://localhost:3000</code> and choose a saved company. The fixture data are synthetic.</li>
+        <li>Run <code>docker compose down</code> to stop the stack. This retains the database volume.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Technical guides</h2>
+      <ul>
+        <li><a href="https://github.com/brajesh31-dev/FailureLens-AI/blob/main/architecture.md">System architecture</a></li>
+        <li><a href="https://github.com/brajesh31-dev/FailureLens-AI/blob/main/API.md">API reference</a></li>
+        <li><a href="https://github.com/brajesh31-dev/FailureLens-AI/blob/main/DEPLOYMENT.md">Deployment and release</a></li>
+        <li><a href="https://github.com/brajesh31-dev/FailureLens-AI/blob/main/docs/README.md">Documentation index</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>Maintained by <a href="https://brajesh31.com">Brajesh Kumar</a>.</footer>
+</body>
+</html>
