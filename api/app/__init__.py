@@ -1,1 +1,1 @@
-"""Reverse Engineer a Business Failure API package."""
+"""FailureLens AI API package."""
