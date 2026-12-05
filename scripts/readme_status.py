@@ -15,7 +15,7 @@ def api(path):
 
 
 def latest_completed(workflow):
-    runs = api(f"/actions/workflows/{workflow}/runs?status=completed&per_page=1")["workflow_runs"]
+    runs = api(f"/actions/workflows/{workflow}/runs?branch=main&status=completed&per_page=1")["workflow_runs"]
     return runs[0] if runs else None
 
 
