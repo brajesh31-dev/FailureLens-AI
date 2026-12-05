@@ -50,11 +50,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: docker compose config --quiet
       - run: docker compose up --build --wait --wait-timeout 180
-      - run: python3 scripts/smoke.py
+      - run: python3 scripts/smoke.py --save /tmp/failurelens-runs.json
       - run: curl --fail --silent http://localhost:3000/ -o /tmp/failurelens-web.html
       - run: docker compose restart api
       - run: docker compose up --wait --wait-timeout 120
-      - run: python3 scripts/smoke.py
+      - run: python3 scripts/smoke.py --verify /tmp/failurelens-runs.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Browser and accessibility checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-check" --no-fund playwright@1.65.2 axe-core@4.14.1
+          NODE_PATH="$RUNNER_TEMP/browser-check/node_modules" node scripts/browser-check.cjs
       - if: failure()
         run: docker compose logs --no-color
       - if: always()
