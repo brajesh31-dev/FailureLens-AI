@@ -9,3 +9,5 @@ Brajesh Kumar maintains FailureLens AI. He uses Brajesh, the previous alias braj
 - [YouTube](https://www.youtube.com/@lifebetweencommit)
 
 Use GitHub issues for development support and the private reporting route in [Security](SECURITY.md) for vulnerabilities. See [Contribution report](CONTRIBUTION_REPORT.md) for provenance.
+
+The portfolio lists rajesh31.dev@gmail.com as the public contact address.
