@@ -170,7 +170,11 @@ async def _collect_live(state: RunState, sec: SecProvider, exa: ExaProvider) -> 
 
 
 async def _extract_live(state: RunState, cerebras: CerebrasProvider) -> dict[str, Any]:
-    chunks = [str(item.get("text", "")) for item in state.get("evidence", []) if item.get("text")]
+    chunks = [
+        f"[{item['evidence_key']}] {item['text']}"
+        for item in state.get("evidence", [])
+        if item.get("evidence_key") and item.get("text")
+    ]
     if not chunks:
         return {}
     try:
@@ -206,7 +210,7 @@ async def _propose_live(state: RunState, reasoning: OpenAIProvider) -> dict[str,
         supports = _citation_keys(item.get("supports") or item.get("evidence_ids"))
         if not supports or not set(supports).issubset(valid):
             continue
-        hypotheses.append({"mechanism": str(item.get("mechanism", "")), "supports": supports, "contradicts": _citation_keys(item.get("contradicts")), "missing": [str(value) for value in item.get("missing", [])][:5], "confidence": str(item.get("confidence", "insufficient")).lower(), "critic_notes": None})
+        hypotheses.append({"mechanism": str(item.get("mechanism", "")), "supports": supports, "contradicts": [key for key in _citation_keys(item.get("contradicts")) if key in valid], "missing": [str(value) for value in item.get("missing", [])][:5], "confidence": str(item.get("confidence", "insufficient")).lower(), "critic_notes": None})
     claims = [{"text": str(item.get("text", "")), "cited_evidence": _citation_keys(item.get("evidence_ids"))} for item in payload.get("claims", [])[:12] if item.get("text")]
     return {"hypotheses": hypotheses, "claims": claims}
 
