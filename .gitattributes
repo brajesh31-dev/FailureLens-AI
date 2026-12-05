@@ -1,3 +1,4 @@
 * text=auto
 *.sh text eol=lf
 web/package-lock.json linguist-generated=true
+web/app/globals.css linguist-generated=false
