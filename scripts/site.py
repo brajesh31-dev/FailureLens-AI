@@ -54,7 +54,7 @@ def validate(read):
         assert "noindex" not in meta.get("robots", "").lower()
         assert any(tag == "link" and attrs.get("rel") == "canonical"
                    and attrs.get("href") == entry.text for tag, attrs in page.tags)
-        assert not re.search(r"Failure Investigator|ReverseBusinessFailure", html, re.I)
+        assert not re.search(r"Failure Investigator|ReverseBusinessFailure", html, re.IGNORECASE)
         for tag, attrs in page.tags:
             target = attrs.get("src") if tag == "img" else attrs.get("href")
             if target and not urlsplit(target).netloc:
