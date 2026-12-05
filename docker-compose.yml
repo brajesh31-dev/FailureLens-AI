@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: failure_investigator
       POSTGRES_PASSWORD: failure_investigator
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +20,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -37,7 +37,7 @@ services:
       DATABASE_URL: postgresql+psycopg://failure_investigator:failure_investigator@postgres:5432/failure_investigator
       REDIS_URL: redis://redis:6379/0
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      SEC_USER_AGENT: ${SEC_USER_AGENT:-ReverseBusinessFailure contact@example.com}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-FailureLensAI contact@example.com}
       EXA_API_KEY: ${EXA_API_KEY:-}
       CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
       CEREBRAS_MODEL: ${CEREBRAS_MODEL:-gpt-oss-120b}
@@ -48,7 +48,7 @@ services:
       SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v4-flash}
       SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./fixtures:/fixtures:ro
       - ./knowledge:/knowledge:ro
@@ -66,10 +66,10 @@ services:
   web:
     build:
       context: ./web
-    environment:
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       api:
         condition: service_healthy
