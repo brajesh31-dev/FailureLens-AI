@@ -341,7 +341,7 @@ export default function HomePage() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Failure Investigator home"><span className="brand-mark">ƒ</span><span>Failure <b>Investigator</b></span></a>
+        <a className="brand" href="#top" aria-label="FailureLens AI home"><span className="brand-mark">ƒ</span><span>FailureLens <b>AI</b></span></a>
         <div className="topbar-status"><span className={`connection ${connection}`} />{connection === "live" ? "Live research connection" : connection === "connecting" ? "Connecting…" : connection === "polling" ? "Live connection lost · polling status" : "Replay-ready demo"}</div>
         <button className="outline-button print-hidden" type="button" onClick={printReport}>Print report</button>
       </header>
