@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="title">
+  <title id="title">FailureLens AI — Evidence-Driven Business Failure Intelligence</title>
+  <rect width="1200" height="400" rx="26" fill="#101b29"/>
+  <path d="M730 315h380M730 245h380M730 175h380M730 105h380" stroke="#314b61" stroke-width="2"/>
+  <path d="M740 126l75 28 56-13 53 66 57-19 56 58 65-25" fill="none" stroke="#a6f2dc" stroke-width="5"/>
+  <circle cx="924" cy="207" r="38" fill="none" stroke="#a6f2dc" stroke-width="3"/>
+  <path d="m950 235 37 37" stroke="#a6f2dc" stroke-width="5" stroke-linecap="round"/>
+  <text x="70" y="191" fill="#eff6ff" font-family="system-ui,sans-serif" font-size="78" font-weight="700">FailureLens AI</text>
+  <text x="73" y="244" fill="#a6f2dc" font-family="system-ui,sans-serif" font-size="28">Evidence-Driven Business Failure Intelligence</text>
+</svg>
