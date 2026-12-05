@@ -1,7 +1,9 @@
+from unittest.mock import AsyncMock
+
 import pytest
 
 from app.graph import build_research_graph, nodes
-from app.graph.runner import _match_patterns
+from app.graph.runner import _extract_live, _match_patterns
 
 
 @pytest.mark.asyncio
@@ -114,3 +116,17 @@ async def test_local_pattern_match_returns_comparable_cases_and_reaches_report()
 
     report = await nodes.write_report_node({"pattern_match": match, "claims": []})
     assert report["report"]["pattern_match"] == match
+
+@pytest.mark.asyncio
+async def test_live_event_extraction_supplies_keys_and_rejects_out_of_run_citations():
+    provider = AsyncMock()
+    provider.extract_events.return_value = [
+        {"date": "2026-01-01", "description": "Operations paused.", "evidence_ids": ["E-001"]},
+        {"date": "2026-01-02", "description": "Other event.", "evidence_ids": ["E-999"]},
+    ]
+    result = await _extract_live(
+        {"evidence": [{"evidence_key": "E-001", "text": "Operations paused on January 1."}]},
+        provider,
+    )
+    provider.extract_events.assert_awaited_once_with(["[E-001] Operations paused on January 1."])
+    assert [event["evidence_ids"] for event in result["events"]] == [["E-001"]]
