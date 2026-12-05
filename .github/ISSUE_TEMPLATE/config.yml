@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security issues
+    url: https://github.com/brajesh31-dev/FailureLens-AI/security/policy
+    about: Use the private report route described in the repository security policy.
