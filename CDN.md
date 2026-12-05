@@ -1,9 +1,9 @@
 # Versioned public assets
 
-Use the exact GitHub release tag when consuming a public asset. For the initial prototype the expected version prefix is:
+Use the exact GitHub release tag when consuming a public asset. For the latest prototype patch the expected version prefix is:
 
 ```text
-https://cdn.jsdelivr.net/gh/brajesh31-dev/FailureLens-AI@v0.1.0/
+https://cdn.jsdelivr.net/gh/brajesh31-dev/FailureLens-AI@v0.1.1/
 ```
 
 | File | Expected MIME type | Use |
