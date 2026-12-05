@@ -241,3 +241,66 @@ The target is a reliable three-minute demo. Demonstrate a pre-run case, click fr
 Before demo day, hand-check ten events per case, five financial values per case, the supported/removed claim rate, survivor behavior, and time/cost per run. Report the small sample honestly as prototype evaluation—not proof of model accuracy.
 
 The final product statement is: **evidence, not storytelling; likely contributors, not proven causes; public data only; not financial advice.**
+
+## 12. Runtime contracts and component ownership
+
+| Contract | Producer | Consumer | Operational invariant |
+| --- | --- | --- | --- |
+| Company identity | Company route and repository | Research submission | A run must resolve to a stored company |
+| Run status | Research service and staged executor | GET status and WebSocket | Deliver a snapshot with node status and terminal errors |
+| Source and evidence | Provider adapters and replay loader | Timeline, metric, outcome and assistant | Evidence identifiers retain their run context |
+| Financial metric | Filing facts and deterministic calculations | Chart, outcome and report | Preserve currency, period and whether a value was disclosed or derived |
+| Assistant answer | Conversation service | SSE consumer and speech endpoint | Associated with an existing run and stored message |
+| Static project HTML | Pages build script | Crawlers and public readers | Artefact contains documentation and public assets only |
+
+### Replay and startup contracts
+
+Starting the dashboard can succeed before the API is reachable because the initial UI has a bundled synthetic report. Application health verification must use the API as well. [Replay and live modes](docs/demo-and-replay.md)
+
+```mermaid
+sequenceDiagram
+   participant Compose
+   participant DB as PostgreSQL
+   participant API as FastAPI
+   participant Web as Next.js
+   Compose->>DB: Start and wait for pg_isready
+   Compose->>API: Start after dependencies are healthy
+   API->>DB: Initialize metadata and seed saved companies
+   Compose->>API: Liveness request
+   Compose->>Web: Start standalone server
+   Web-->>Compose: HTTP dashboard available
+```
+
+A restart does not delete the PostgreSQL volume. The API may need to recover from a connection disruption. Research tasks run in the worker process and may need a fresh submission after interruption. Durable warm recovery has separate design requirements. [Operation and recovery](OPERATIONS.md)
+
+### Error boundaries
+
+- When the browser cannot reach the API, distinguish an initial bundled replay page from a background run already associated with a database ID.
+- When a WebSocket closes, poll the status endpoint and stop polling after a terminal state.
+- When provider extraction fails, inspect stage-level errors and any available partial result.
+- When an evidence read fails, retain its citation and show the availability error.
+- When a run cannot support a specific outcome, preserve the uncertainty and leave the research review path available.
+- When speech fails, keep text input and answer presentation usable.
+
+### Publication and production execution
+
+The static host and research runtime have different trust boundaries. [The public site directory](site) contains explicitly public HTML, stylesheet and images. The runtime requires authenticated access, transport security, protected storage and controlled provider egress before production use. Review [Security](SECURITY.md) when moving the deployment boundary.
+
+```mermaid
+flowchart TB
+   A["Public HTTPS Pages"] --> D["Project and documentation assets"]
+   R["Trusted browser"] --> Frontend["Next.js application"]
+   Frontend --> API["FastAPI private boundary"]
+   API --> Providers["Configured provider endpoints"]
+   API --> Store["Research and conversation storage"]
+```
+
+### Related implementation guides
+
+- [Backend runtime](docs/backend-runtime.md)
+- [API reference](API.md)
+- [Research graph and providers](AI_MODELS.md)
+- [Financial methodology](docs/financial.md)
+- [Frontend and interactions](docs/frontend.md)
+- [Persistence](DATA_MODEL.md)
+- [Deployment and release](DEPLOYMENT.md)
