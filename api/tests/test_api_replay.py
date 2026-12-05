@@ -19,6 +19,11 @@ def test_replay_run_exposes_evidence_outcome_and_grounded_chat() -> None:
 
         status = client.get(f"/api/research/{run_id}")
         assert status.json()["state"] == "completed"
+        with client.websocket_connect(f"/ws/research/{run_id}") as connection:
+            event = connection.receive_json()
+            assert event["type"] == "research.status"
+            assert event["data"]["id"] == run_id
+            assert event["data"]["state"] == "completed"
         outcome = client.get(f"/api/research/{run_id}/outcome").json()["outcome"]
         assert outcome["status"] == "bankruptcy"
 
