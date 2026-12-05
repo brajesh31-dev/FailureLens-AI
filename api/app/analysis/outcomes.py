@@ -71,16 +71,19 @@ def assess_outcome(
         ),
     )
     for status, phrases, summary in rules:
-        matching = [(evidence, verified) for text, evidence, verified in normalized if any(phrase in text for phrase in phrases)]
-        if matching:
-            evidence_ids = list(dict.fromkeys(item for evidence, _ in matching for item in evidence))
-            verified = any(verified for _, verified in matching)
+        evidence_ids = list(dict.fromkeys(
+            evidence_id
+            for text, evidence, verified in normalized
+            if verified and any(phrase in text for phrase in phrases)
+            for evidence_id in evidence
+        ))
+        if evidence_ids:
             return OutcomeDecision(
                 status=status,
                 summary=summary,
                 evidence_ids=evidence_ids,
-                confidence="high" if verified else "moderate",
-                verified=verified,
+                confidence="high",
+                verified=True,
             )
     if financial_stress:
         return OutcomeDecision(
