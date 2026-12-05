@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    app_name: str = "Reverse Engineer a Business Failure"
+    app_name: str = "FailureLens AI"
     environment: str = Field(default="development", validation_alias=AliasChoices("ENVIRONMENT", "APP_ENV"))
     api_prefix: str = "/api"
     database_url: str = "sqlite:///./data/reverse_failure.db"
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     demo_mode: str = "live"  # live | record | replay
     fixtures_dir: Path = Path("../fixtures")
-    sec_user_agent: str = "ReverseBusinessFailure contact@example.com"
+    sec_user_agent: str = "FailureLensAI contact@example.com"
     sec_base_url: str = "https://data.sec.gov"
     sec_ticker_directory_url: str = "https://www.sec.gov/files/company_tickers.json"
     exa_api_key: str | None = None
