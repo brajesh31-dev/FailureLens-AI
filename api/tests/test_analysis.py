@@ -54,3 +54,13 @@ def test_claim_guard_rejects_unknown_citation_and_number():
     assert verify_claim("Revenue fell to $100 million in 2023.", ["E-001"], evidence).result == "supported"
     assert verify_claim("Revenue fell to $200 million in 2023.", ["E-001"], evidence).result == "unsupported"
     assert verify_claim("Revenue fell.", ["E-999"], evidence).result == "unsupported"
+
+def test_uncited_or_unverified_events_cannot_establish_a_hard_outcome():
+    events = [
+        {"description": "Chapter 11 petition", "verified": True},
+        {"description": "Bankruptcy reported", "evidence_ids": ["E-012"], "verified": False},
+    ]
+    decision = assess_outcome(events, financial_stress=True)
+    assert decision.status == "distress_without_failure"
+    assert decision.evidence_ids == []
+    assert decision.verified is False
