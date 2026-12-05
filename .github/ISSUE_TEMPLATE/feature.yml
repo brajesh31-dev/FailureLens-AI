@@ -1,0 +1,15 @@
+name: Feature request
+description: Explain a workflow improvement and how to verify it
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: User need
+      description: Describe the research or operational task affected.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance example
+      description: A synthetic example is preferred.
