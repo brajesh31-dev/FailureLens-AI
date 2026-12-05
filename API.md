@@ -20,7 +20,7 @@ Open `http://localhost:8000/docs` for interactive OpenAPI or fetch `/openapi.jso
 | GET `/api/research/{run_id}/report` | JSON report object |
 | GET `/api/research/evidence/{evidence_id}` | Excerpt and source data, with optional `run_id` query parameter for short keys |
 | POST `/api/research/{run_id}/assistant/messages` | Text, optional conversation ID and language, returning SSE |
-| POST `/api/research/{run_id}/assistant/transcriptions` | Multipart audio and language, returning transcript JSON |
+| POST `/api/research/{run_id}/assistant/transcriptions` | Multipart WAV in the file field, returning transcript JSON |
 | POST `/api/research/{run_id}/assistant/speech` | Stored answer message reference, returning audio |
 | WS `/ws/research/{run_id}` | Progress messages while the connection is open |
 
@@ -77,7 +77,7 @@ curl -N --fail-with-body -H 'Content-Type: application/json' \
 
 Keep the returned conversation ID with follow-up turns. Use the final frame's message ID for speech. A failed assistant call can be retried with the original question after checking whether a turn was already persisted. The response is not guaranteed to be token-by-token.
 
-The multipart transcription request uses field `audio` and a language form value. After checking MIME, the server reads at most its configured byte allowance plus one byte. Then it validates the WAV and duration. `/assistant/speech` accepts a stored message ID. Read [Privacy](PRIVACY.md) before sending real audio or text.
+The multipart transcription request uses field `file`. The route detects language through the configured provider. After checking MIME, the server reads at most its configured byte allowance plus one byte. Then it validates the WAV and duration. `/assistant/speech` accepts a stored message ID. Read [Privacy](PRIVACY.md) before sending real audio or text.
 
 ### Operational examples
 
