@@ -23,3 +23,7 @@ jobs:
       - run: python3 scripts/site.py
       - if: inputs.live
         run: python3 scripts/site.py --live
+      - if: inputs.live
+        run: python3 scripts/repository_seo.py
+        env:
+          GH_TOKEN: ${{ github.token }}
