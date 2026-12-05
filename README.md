@@ -82,6 +82,17 @@ Run `pytest --cov=app` and `ruff check .` from `api/` after installing `.[dev]`.
 The [public Pages site](https://brajesh31-dev.github.io/FailureLens-AI/) contains project documentation. The original dashboard runs with the FastAPI service through Compose. The [deployment guide](DEPLOYMENT.md) covers Pages, release artifacts and hosting prerequisites. Use [CDN asset paths](CDN.md) with an exact published tag and verify the bytes against the source tag.
 
 <!-- status:start -->
+
+## Repository status
+
+- 84 tracked Markdown files · 0 stars · 0 forks
+- Backend: [success (1024d4d6)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47517624815/job/145666587005)
+- Frontend: [failure (1024d4d6)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47517624815/job/145666587277)
+- Docker: [failure (1024d4d6)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47517624815/job/145666587210)
+- Pages: [success (30955047)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47517517137)
+- Release: Unpublished
+- CDN: No completed run
+
 <!-- status:end -->
 
 ## Maintainer and license
