@@ -1,4 +1,4 @@
-# Reverse Engineer a Business Failure — Architecture
+# FailureLens AI — Architecture
 
 > Hackathon prototype: Python + LangGraph backend, Next.js frontend, evidence-first analysis. This document is the implementation reference for the project plan.
 
