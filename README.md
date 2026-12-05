@@ -14,6 +14,10 @@ FailureLens AI links public-company timelines, evidence-driven financial analysi
 - [Research workflow](#research-workflow)
 - [Run the prototype](#run-the-prototype)
 - [Architecture and implementation](#architecture-and-implementation)
+- [Trace a result to its source](#trace-a-result-to-its-source)
+- [Integrate with the runtime](#integrate-with-the-runtime)
+- [Understand startup and persistence](#understand-startup-and-persistence)
+- [Resolve common setup errors](#resolve-common-setup-errors)
 - [Validation and publication](#validation-and-publication)
 - [Maintainer and license](#maintainer-and-license)
 
@@ -74,6 +78,98 @@ flowchart LR
 | Prototype boundaries | Durable job queue, Redis pub/sub, vector search, migrations and tenant isolation remain outside the implemented prototype |
 
 Read the [architecture](architecture.md), [implementation inventory](docs/implementation-status.md), [API](API.md), [financial method](docs/financial.md) and [AI model guide](AI_MODELS.md).
+
+## Trace a result to its source
+
+The dashboard puts outcome, timeline, financial record and candidate explanations in the same run. They answer different research questions.
+
+| Panel | What it answers | How to review it |
+| --- | --- | --- |
+| Outcome | What reported classification can the run support? | Inspect the evidence attached to the outcome and the confidence shown. |
+| Timeline | When did the research context change? | Read the dated event and follow its citations. Confirm the period and original source. |
+| Financial record | What changed across the observed reporting periods? | Compare units and the original tags, then distinguish disclosed from derived points. |
+| Turning points | Which changes stand out relative to the preceding baseline? | Check the history and other changes around the same period. |
+| Hypotheses | Which explanations fit some of the evidence? | Read support, counterevidence and missing information together. |
+| Verification ledger | Which candidate factual assertions passed the stored guards? | Confirm that the cited numeric tokens describe the same company, date and units. |
+| Comparison cases | What earlier patterns resemble this run? | Review explicit differences before using a comparison. |
+
+Start with the outcome card and a single citation. In the evidence drawer, read the excerpt and open the approved source address when a link is available. Return with Escape or the close button. Compare the source statement with the precise wording of the hypothesis. A dated filing can support an event while leaving its causes uncertain. Where the data are thin, record what would change the decision.
+
+### Financial measures and revisions
+
+The backend gathers a bounded sample of selected standard SEC Company Facts tags. Financial points include a reporting period, canonical metric name, numeric value and source evidence. The frontend formats amounts for presentation. The API retains the underlying metric and its unit.
+
+```text
+Disclosed operating cash flow   -20 USD
+Derived cash burn                20 USD
+Subsequent operating cash flow  -30 USD
+Change ratio                    -0.50
+```
+
+These are illustrative values, independent from the synthetic companies in the fixture. The period-change formula divides by the magnitude of the prior point. A zero prior value bypasses the calculation. Use the financial guide for baseline length, MAD threshold, missing observations and distinctions between filing-period and calendar-period comparisons.
+
+A research revision is internal to a single run. The verification node can send the state back through proposal and criticism. A new browser submission creates a separate run. Keep the original run ID when comparing the report and evidence so short citation labels resolve in the intended context.
+
+## Integrate with the runtime
+
+### Browser and backend connection
+
+The browser reaches the API directly. With Compose on one machine, the user-facing API URL is `http://localhost:8000`. Container service names are used for internal traffic, including the API connection to `postgres`. A deployed frontend must be built with its HTTPS API URL and the API must allow that frontend origin.
+
+API authentication and rate limits are prerequisites for any shared deployment. This prototype uses persistent storage without tenant authorization. Run it locally or inside a trusted boundary and keep service credentials server-side.
+
+### Work with an API run
+
+1. Query `GET /api/companies/search?q=bird`.
+2. Read `results[0].id` and confirm its CIK matches your intended case.
+3. Submit the ID to `POST /api/research` with `use_replay: true` for a saved fixture.
+4. Use the response's `id` to poll `GET /api/research/{id}` or connect to `/ws/research/{id}`.
+5. On completion, fetch outcome, timeline, financials, hypotheses, patterns, claims and report as needed.
+6. Fetch `/api/research/evidence/{evidence_id}?run_id={id}` to review an individual excerpt.
+
+FastAPI offers the interactive reference at `/docs` and the machine-readable contract at `/openapi.json`. The REST schema, WebSocket messages, assistant SSE and voice errors are described in [API.md](API.md).
+
+### Use text or voice
+
+Select the Analysis view, then ask a question tied to the report's sources. To check the answer, open each cited excerpt. For voice input, grant browser microphone permission and record a short turn. The assistant UI converts the recording to the bounded WAV format, and the API forwards it for transcription when configured. The response's speech action requests synthesized audio for an existing assistant message. Text remains available when microphone support or provider access fails.
+
+The [privacy guide](PRIVACY.md) identifies stored data and provider transfers. Use demonstration text and audio when evaluating the prototype. Keep private conversations and raw recordings out of Git.
+
+## Understand startup and persistence
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API as FastAPI
+    participant Store as SQLAlchemy storage
+    participant Task as Replay or LangGraph
+    Browser->>API: POST research
+    API->>Store: Commit queued run
+    API-->>Browser: Accepted with run ID
+    API->>Task: Run background task
+    Task->>Store: Update progress and results
+    Browser->>API: GET results or read progress socket
+    API-->>Browser: Run-scoped data
+```
+
+Use `docker compose ps` to check healthy dependencies. After a restart, read a previous run ID to confirm persistence. Compose preserves PostgreSQL data on normal shutdown. The [operations guide](OPERATIONS.md) covers recovery and the [Docker guide](DOCKER.md) describes service health and networking.
+
+For native setup, activate a Python 3.11 environment from `api/` and start Uvicorn, then run Next.js from `web/`. The native database defaults to SQLite and does not require PostgreSQL for a quick replay. See [Installation](INSTALLATION.md) for PowerShell and POSIX examples.
+
+## Resolve common setup errors
+
+| Symptom | First check |
+| --- | --- |
+| A saved case shows only initial browser data | Confirm the API health route and the browser's network origin. |
+| A live search returns no results | Confirm that live mode is active, then check company type, CIK and SEC configuration. |
+| A run ends with limits | Inspect the terminal status, stage error and provider configuration. |
+| An evidence address is shown as text | Review the displayed origin before opening it separately. |
+| The assistant shows missing data | Check that the selected run has completed and has approved evidence. |
+| An address in a fixture no longer resolves | Treat it as synthetic provenance and inspect a real filing independently when needed. |
+| A release asset cannot be verified | Compare the file to the exact released tag and check the uploaded SHA-256 sums. |
+
+See [Testing](TESTING.md) for reproducible commands and [Troubleshooting](TROUBLESHOOTING.md) for recovery by subsystem.
+
 
 ## Validation and publication
 
