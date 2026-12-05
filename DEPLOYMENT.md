@@ -23,7 +23,7 @@ flowchart LR
 
 ## Release procedure
 
-Verify CI on the target SHA and synchronize both package versions. Use `v0.1.0` for the current experimental prototype. Push the signed-off tag to run [Release](.github/workflows/release.yml). The workflow builds the standalone Linux frontend, archives source and Compose inputs, records SHA-256 fingerprints and publishes a prerelease. Review archive membership and use `sha256sum --check SHA256SUMS` or `Get-FileHash -Algorithm SHA256` against the supplied entries.
+Verify CI on the target SHA and synchronize both package versions. Use `v0.1.1` for the current experimental prototype patch. Push the signed-off tag to run [Release](.github/workflows/release.yml). The workflow builds the standalone Linux frontend, archives source and Compose inputs, records SHA-256 fingerprints and publishes a prerelease. Review archive membership and use `sha256sum --check SHA256SUMS` or `Get-FileHash -Algorithm SHA256` against the supplied entries.
 
 Use a new version and tag for corrections. Review the release commit, assets, Pages contents and CDN state independently. [CDN](CDN.md)
 
