@@ -61,12 +61,8 @@ def validate(read):
                 path = urljoin(entry.text, target).removeprefix(BASE)
                 if path and not path.startswith("#"):
                     read(path)
-        if relative:
-            continue
-        assert IDENTITY in " ".join(page.visible)
-        profiles = {"https://github.com/brajesh31-dev", "https://brajesh31.com"}
-        assert profiles <= {attrs.get("href") for _, attrs in page.tags}
-        assert meta["og:url"] == BASE and meta["og:type"] == "website"
+        assert meta["og:url"] == entry.text and meta["og:type"] == "website"
+        assert meta["og:site_name"] == "FailureLens AI"
         assert meta["twitter:card"] == "summary_large_image"
         assert meta["twitter:creator"] == "@lord_Brajesh"
         for prefix in ("og", "twitter"):
@@ -74,6 +70,11 @@ def validate(read):
             image = meta[f"{prefix}:image"]
             assert image.startswith(BASE)
             assert read(image.removeprefix(BASE)).startswith(b"\x89PNG\r\n\x1a\n")
+        if relative:
+            continue
+        assert IDENTITY in " ".join(page.visible)
+        profiles = {"https://github.com/brajesh31-dev", "https://brajesh31.com"}
+        assert profiles <= {attrs.get("href") for _, attrs in page.tags}
         graph = json.loads("".join(page.structured))["@graph"]
         entities = {item["@type"]: item for item in graph}
         assert set(entities) == {"Person", "WebSite", "WebPage", "SoftwareApplication", "SoftwareSourceCode"}
