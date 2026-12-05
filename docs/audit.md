@@ -1,14 +1,14 @@
 # Documentation audit
 
-The table records local links, headings, lines and Mermaid blocks. Historical plan and phase files preserve contemporaneous acceptance notes. Mermaid blocks and external links require their own rendering or reachability checks.
+The table records the audited Markdown files, substantive sections, Mermaid blocks and local links. The audit report itself is omitted from the table to avoid reporting its own changing line count. Historical planning and phase files retain their original acceptance status.
 
 | Path | Lines | Sections | Mermaid blocks | Local links |
 | --- | ---: | ---: | ---: | --- |
 | .github/pull_request_template.md | 7 | 2 | 0 | pass |
 | ACCESSIBILITY.md | 15 | 1 | 0 | pass |
 | AGENTS.md | 5 | 1 | 0 | pass |
-| AI_MODELS.md | 51 | 4 | 2 | pass |
-| API.md | 44 | 3 | 0 | pass |
+| AI_MODELS.md | 81 | 7 | 2 | pass |
+| API.md | 93 | 8 | 0 | pass |
 | AUTHORS.md | 3 | 1 | 0 | pass |
 | CDN.md | 16 | 1 | 0 | pass |
 | CHANGELOG.md | 9 | 2 | 0 | pass |
@@ -23,22 +23,24 @@ The table records local links, headings, lines and Mermaid blocks. Historical pl
 | DOCKER.md | 18 | 1 | 1 | pass |
 | FAQ.md | 13 | 1 | 0 | pass |
 | INSTALLATION.md | 46 | 4 | 0 | pass |
-| MAINTAINERS.md | 11 | 1 | 0 | pass |
+| MAINTAINERS.md | 13 | 1 | 0 | pass |
 | OPERATIONS.md | 17 | 5 | 0 | pass |
 | PERFORMANCE.md | 7 | 1 | 0 | pass |
 | PRIVACY.md | 15 | 1 | 0 | pass |
 | PROJECT_HANDOFF.md | 16 | 3 | 0 | pass |
 | PROJECT_PLAN.md | 275 | 21 | 0 | pass |
-| README.md | 91 | 7 | 1 | pass |
+| README.md | 102 | 8 | 1 | pass |
 | ROADMAP.md | 15 | 1 | 0 | pass |
 | SECURITY.md | 29 | 3 | 0 | pass |
 | SEO.md | 17 | 1 | 0 | pass |
 | SUPPORT.md | 3 | 1 | 0 | pass |
 | TESTING.md | 22 | 3 | 0 | pass |
 | TROUBLESHOOTING.md | 17 | 1 | 0 | pass |
-| architecture.md | 243 | 20 | 0 | pass |
-| docs/README.md | 15 | 1 | 0 | pass |
+| architecture.md | 306 | 25 | 2 | pass |
+| docs/README.md | 17 | 1 | 0 | pass |
+| docs/backend-runtime.md | 32 | 4 | 1 | pass |
 | docs/cdn.md | 18 | 1 | 0 | pass |
+| docs/demo-and-replay.md | 41 | 5 | 1 | pass |
 | docs/financial.md | 33 | 4 | 1 | pass |
 | docs/frontend.md | 27 | 1 | 1 | pass |
 | docs/implementation-status.md | 17 | 1 | 0 | pass |
@@ -87,4 +89,4 @@ The table records local links, headings, lines and Mermaid blocks. Historical pl
 | planning/test-results/phase-09.md | 15 | 2 | 0 | pass |
 | planning/test-results/phase-10.md | 21 | 3 | 0 | pass |
 | web/README.md | 30 | 3 | 0 | pass |
-83 Markdown files reviewed. 0 broken local links.
+86 Markdown files reviewed. 0 broken local links.
