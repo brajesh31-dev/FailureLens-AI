@@ -1,4 +1,4 @@
-# Failure Investigator web app
+# FailureLens AI web app
 
 The web app is the evidence-facing part of the prototype. It works without a backend by
 using a clearly labelled replay run, then switches to the FastAPI service when
