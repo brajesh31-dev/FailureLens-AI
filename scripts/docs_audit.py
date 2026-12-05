@@ -8,8 +8,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^)\n]+)\)|!\[[^\]\n]*\]\(([^)\n]+)\)")
-FENCE = re.compile(r"^\s*```.*?^\s*```[^\n]*", re.M | re.S)
-HEAD = re.compile(r"^#{1,6} (.+)$", re.M)
+FENCE = re.compile(r"^\s*```.*?^\s*```[^\n]*", re.MULTILINE | re.DOTALL)
+HEAD = re.compile(r"^#{1,6} (.+)$", re.MULTILINE)
 
 
 def anchors(text):
@@ -30,11 +30,13 @@ def links(path, content):
         if parsed.netloc or parsed.scheme or destination.startswith("/"):
             continue
         target = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
-        if not target.exists():
+        if not target.exists() or (
+            parsed.fragment
+            and target.is_file()
+            and target.suffix == ".md"
+            and unquote(parsed.fragment) not in anchors(target.read_text(encoding="utf-8"))
+        ):
             yield destination
-        elif parsed.fragment and target.is_file() and target.suffix == ".md":
-            if unquote(parsed.fragment) not in anchors(target.read_text(encoding="utf-8")):
-                yield destination
 
 
 def main():
