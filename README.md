@@ -182,10 +182,10 @@ The [public Pages site](https://brajesh31-dev.github.io/FailureLens-AI/) contain
 ## Repository status
 
 - 86 tracked Markdown files · 0 stars · 0 forks
-- Backend: [success (8e4372b7)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47530681381/job/145706948666)
-- Frontend: [success (8e4372b7)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47530681381/job/145706948690)
-- Docker: [success (8e4372b7)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47530681381/job/145706948463)
-- Pages: [success (8e4372b7)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47530681350)
+- Backend: [success (8abc3b85)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47531124272/job/145708318266)
+- Frontend: [success (8abc3b85)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47531124272/job/145708318457)
+- Docker: [success (8abc3b85)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47531124272/job/145708318418)
+- Pages: [success (8abc3b85)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47531130855)
 - Release: [v0.1.1](https://github.com/brajesh31-dev/FailureLens-AI/releases/tag/v0.1.1)
 - CDN: [success (8e4372b7)](https://github.com/brajesh31-dev/FailureLens-AI/actions/runs/47531051898)
 
