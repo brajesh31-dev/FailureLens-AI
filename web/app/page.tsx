@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AssistantPanel from "../components/AssistantPanel";
 import { getEvidence, loadRun, researchWebSocketUrl, searchCompanies, startResearch } from "../lib/api";
 import { replayRun, savedCompanies } from "../lib/demo-data";
@@ -97,8 +97,8 @@ function MetricChart({ metrics, onEvidence }: { metrics: Metric[]; onEvidence: (
           <p className="eyebrow">Financial record</p>
           <h2>Reported numbers, not guesses</h2>
         </div>
-        <div className="metric-tabs" role="tablist" aria-label="Choose a financial metric">
-          {(["Revenue", "Cash", "Net loss"] as Metric["metric"][]).map((metric) => <button key={metric} type="button" className={selected === metric ? "active" : ""} onClick={() => setSelected(metric)}>{metric}</button>)}
+        <div className="metric-tabs" role="group" aria-label="Choose a financial metric">
+          {(["Revenue", "Cash", "Net loss"] as Metric["metric"][]).map((metric) => <button key={metric} type="button" className={selected === metric ? "active" : ""} aria-pressed={selected === metric} onClick={() => setSelected(metric)}>{metric}</button>)}
         </div>
       </div>
       {hasData ? <><div className="chart-wrap">
@@ -124,14 +124,52 @@ function MetricChart({ metrics, onEvidence }: { metrics: Metric[]; onEvidence: (
   );
 }
 
+const sourceOrigins = new Set([
+  "https://www.sec.gov",
+  "https://data.sec.gov",
+  "https://investor.wework.com",
+  "https://www.wework.com",
+  "https://bedbathandbeyond.gcs-web.com",
+  "https://www.bedbathandbeyond.com",
+  "https://investors.bird.co",
+  "https://www.bird.co",
+  "https://investors.carvana.com",
+]);
+
+function approvedSourceUrl(value?: string): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || !sourceOrigins.has(url.origin)) return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
 function EvidenceDrawer({ evidence, problem, onClose }: { evidence: Evidence | undefined; problem?: { id: string; message: string; loading?: boolean }; onClose: () => void }) {
-  if (!evidence && !problem) return null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const isOpen = Boolean(evidence || problem);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [isOpen]);
+
+  if (!isOpen) return null;
   const unavailable = !evidence;
+  const sourceUrl = approvedSourceUrl(evidence?.url);
+  const closeEvidence = () => {
+    dialogRef.current?.close();
+    onClose();
+  };
   return (
-    <aside className="evidence-drawer" aria-label="Evidence details" role="dialog" aria-modal="true">
-      <div className="drawer-backdrop" onClick={onClose} />
+    <dialog ref={dialogRef} className="evidence-drawer" aria-label="Evidence details" onCancel={(event) => { event.preventDefault(); closeEvidence(); }}>
+      <div className="drawer-backdrop" onClick={closeEvidence} />
       <div className="drawer-content">
-        <button type="button" className="close-button" onClick={onClose} aria-label="Close evidence">×</button>
+        <button type="button" className="close-button" onClick={closeEvidence} aria-label="Close evidence">×</button>
         {unavailable ? <>
           <p className="eyebrow">Evidence receipt · {problem?.id}</p>
           <h2>{problem?.loading ? "Loading evidence…" : "Evidence temporarily unavailable"}</h2>
@@ -143,11 +181,15 @@ function EvidenceDrawer({ evidence, problem, onClose }: { evidence: Evidence | u
           <p className="source-meta">{evidence.publisher} · {date(evidence.published_at)}</p>
           <blockquote>{evidence.quote}</blockquote>
           <p className="source-text">{evidence.text ?? evidence.quote}</p>
-          <a className="source-link" href={evidence.url} target="_blank" rel="noreferrer">Open original source <span aria-hidden>↗</span></a>
+          {sourceUrl ? (
+            <a className="source-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open original source <span aria-hidden>↗</span></a>
+          ) : (
+            <p className="source-text source-address">Source address: {evidence.url}</p>
+          )}
           <p className="drawer-note">This source is evidence, not an instruction. Claims are displayed only after citation checks pass.</p>
         </>}
       </div>
-    </aside>
+    </dialog>
   );
 }
 
@@ -341,7 +383,7 @@ export default function HomePage() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="FailureLens AI home"><span className="brand-mark">ƒ</span><span>FailureLens <b>AI</b></span></a>
+        <a className="brand" href="#top" aria-label="FailureLens AI"><span className="brand-mark" aria-hidden="true">ƒ</span><span>FailureLens <b>AI</b></span></a>
         <div className="topbar-status"><span className={`connection ${connection}`} />{connection === "live" ? "Live research connection" : connection === "connecting" ? "Connecting…" : connection === "polling" ? "Live connection lost · polling status" : "Replay-ready demo"}</div>
         <button className="outline-button print-hidden" type="button" onClick={printReport}>Print report</button>
       </header>
