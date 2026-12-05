@@ -144,3 +144,21 @@ h3 { font-size: 1.05rem; margin-bottom: .5rem; }
 @media (max-width: 1050px) { .overview-grid { grid-template-columns: 1fr 1fr; }.progress-rail { grid-column: 1 / -1; }.progress-rail ol { grid-template-columns: repeat(3, 1fr); }.hypothesis-grid { grid-template-columns: 1fr; }.hero { grid-template-columns: 1fr; gap: 1rem; }.company-picker { max-width: 600px; }.inflection-strip { grid-template-columns: 1fr 1fr; }.inflection-strip > .eyebrow { grid-column: 1 / -1; }.findings-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .topbar { padding: 0 1rem; }.topbar-status { display: none; }.workspace { display: block; }.sidebar { min-height: 0; position: static; border-right: 0; border-bottom: 1px solid var(--line); padding: .8rem 1rem; }.sidebar-label, .current-company, .sidebar-foot { display: none; }.sidebar nav { display: flex; }.sidebar nav button { flex: 1; text-align: center; padding: .45rem; font-size: .75rem; }.content { padding: 1.2rem 1rem 2rem; }.hero { padding-bottom: 1.8rem; }.overview-grid { grid-template-columns: 1fr; }.progress-rail ol { grid-template-columns: 1fr 1fr; }.metric-tabs { overflow-x: auto; }.metric-table { overflow-x: auto; display: flex; }.metric-table button { min-width: 85px; }.inflection-strip { grid-template-columns: 1fr; }.timeline li { grid-template-columns: 83px 16px 1fr; }.message { max-width: 95%; }.case-comparisons { grid-template-columns: 1fr; }.outline-button { display: none; }.findings-grid, .ledger-stats { grid-template-columns: 1fr 1fr; }.claim-ledger article { display: block; }.claim-ledger .citation-row { margin-top: .45rem; } }
 @media print { body { background: white; }.topbar, .sidebar, .hero, .assistant-panel, .evidence-drawer, .print-hidden { display: none !important; }.workspace { display: block; }.content { padding: 0; max-width: none; }.report-page { border: 0; box-shadow: none; padding: 0; max-width: none; }.report-page .citation { border: 1px solid #aaa; }.report-page a { text-decoration: none; }.overview-grid, .chart-card, .timeline-card { break-inside: avoid; } }
+
+.maintainer-footer {
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.maintainer-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.maintainer-footer a {
+  color: inherit;
+  text-decoration: underline;
+}
