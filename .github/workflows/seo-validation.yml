@@ -1,0 +1,25 @@
+name: SEO and branding
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Verify the deployed Pages site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 scripts/docs_audit.py --summary
+      - run: python3 scripts/site.py
+      - if: inputs.live
+        run: python3 scripts/site.py --live
