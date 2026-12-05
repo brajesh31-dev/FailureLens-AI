@@ -1,6 +1,6 @@
 # Documentation audit
 
-The table records the audited Markdown files, substantive sections, Mermaid blocks and local links. The audit report itself is omitted from the table to avoid reporting its own changing line count. Historical planning and phase files retain their original acceptance status.
+The table records audited Markdown paths, headings, Mermaid blocks and local links. This audit file is omitted from its own table. Historical records retain original acceptance status.
 
 | Path | Lines | Sections | Mermaid blocks | Local links |
 | --- | ---: | ---: | ---: | --- |
@@ -29,7 +29,7 @@ The table records the audited Markdown files, substantive sections, Mermaid bloc
 | PRIVACY.md | 15 | 1 | 0 | pass |
 | PROJECT_HANDOFF.md | 16 | 3 | 0 | pass |
 | PROJECT_PLAN.md | 275 | 21 | 0 | pass |
-| README.md | 102 | 8 | 1 | pass |
+| README.md | 198 | 16 | 2 | pass |
 | ROADMAP.md | 15 | 1 | 0 | pass |
 | SECURITY.md | 29 | 3 | 0 | pass |
 | SEO.md | 17 | 1 | 0 | pass |
