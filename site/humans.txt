@@ -1,0 +1,5 @@
+FailureLens AI
+Maintainer: Brajesh Kumar
+Aliases: Brajesh, brajesh31, brajesh31-dev
+Portfolio: https://brajesh31.com
+Source: https://github.com/brajesh31-dev/FailureLens-AI
