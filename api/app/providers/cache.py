@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import tempfile
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -25,7 +27,12 @@ class RequestCache:
         return f"{namespace}-{digest}"
 
     def _path(self, namespace: str, payload: dict[str, Any]) -> Path:
-        return self.root / namespace / f"{self.key(namespace, payload)}.json"
+        if re.fullmatch(r"[a-z][a-z0-9-]{0,63}", namespace) is None:
+            raise ValueError("Invalid provider cache namespace")
+        folder = self.root / namespace
+        if not folder.resolve().is_relative_to(self.root.resolve()):
+            raise ValueError("Provider cache folder is outside the configured root")
+        return folder / f"{self.key(namespace, payload)}.json"
 
     async def get_or_fetch(
         self,
@@ -35,14 +42,31 @@ class RequestCache:
     ) -> dict[str, Any]:
         path = self._path(namespace, payload)
         if self.mode == "replay":
-            if not path.exists():
+            try:
+                value = json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError:
                 raise ProviderUnavailable(
                     f"No replay fixture for {namespace}. Use a saved demo case or run in live mode."
-                )
-            return json.loads(path.read_text(encoding="utf-8"))
+                ) from None
+            except (UnicodeError, json.JSONDecodeError):
+                raise ProviderUnavailable(f"Invalid replay fixture for {namespace}.") from None
+            if not isinstance(value, dict):
+                raise ProviderUnavailable(f"Invalid replay fixture for {namespace}.")
+            return value
 
         result = await fetch()
         if self.mode == "record":
+            serialized = json.dumps(result, indent=2, ensure_ascii=False)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+            temp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w", encoding="utf-8", prefix=".record-", dir=path.parent, delete=False
+                ) as pending:
+                    temp_path = Path(pending.name)
+                    pending.write(serialized)
+                temp_path.replace(path)
+            finally:
+                if temp_path is not None:
+                    temp_path.unlink(missing_ok=True)
         return result
