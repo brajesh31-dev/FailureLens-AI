@@ -17,9 +17,11 @@ flowchart LR
 
 1. Select GitHub Actions as the repository Pages source.
 2. Push to `main` or trigger [Deploy Pages](.github/workflows/deploy-pages.yml).
-3. Review the validation and deployment jobs for the target commit. The deployment job validates the HTTPS output after publishing.
+3. Review the validation and deployment jobs for the target commit. The job stages only the explicitly listed public pages, styles, logos and preview screenshots. The live check compares their bytes and the generated revision marker against the source commit. Research fixtures, provider recordings, backend code and credentials are not part of the Pages artifact.
 4. Inspect the project URL, canonical setup page, 404 page and asset responses. GitHub project Pages live below the account host root, so the per-project robots file is available for diagnostics while crawler robots policy is resolved at the origin root.
 5. If a site change regresses live checks, revert the affected commit and deploy the corrected artifact.
+
+To validate a local build, use `python scripts/site.py --output /path/to/fresh/site`. A fresh directory prevents older files lingering in a new artifact. After deployment compare the hosted files using `python scripts/site.py --live --expected-sha FULL_COMMIT_SHA` from the matching source commit. This checks the static showcase, not the private API.
 
 ## Release procedure
 
