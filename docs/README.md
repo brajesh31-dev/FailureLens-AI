@@ -3,7 +3,7 @@
 | Task | Reference |
 | --- | --- |
 | Understand the architecture and scope | [Architecture](../architecture.md), [backend runtime](backend-runtime.md), [demo modes](demo-and-replay.md), [implementation inventory](implementation-status.md), [historical project plan](../PROJECT_PLAN.md) |
-| Use the dashboard and interpret evidence | [Frontend](frontend.md), [financial methodology](financial.md), [fixture format](../fixtures/README.md) |
+| Use the dashboard and interpret evidence | [Frontend](frontend.md), [worked evidence review](evidence-review.md), [financial methodology](financial.md), [fixture format](../fixtures/README.md) |
 | Write API clients and debug progress | [API](../API.md), [data model](../DATA_MODEL.md), [AI workflow](../AI_MODELS.md) |
 | Start and maintain a local instance | [Installation](../INSTALLATION.md), [configuration](../CONFIGURATION.md), [Docker](../DOCKER.md), [operations](../OPERATIONS.md) |
 | Diagnose problems | [Troubleshooting](../TROUBLESHOOTING.md), [FAQ](../FAQ.md) |
