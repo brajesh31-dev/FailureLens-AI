@@ -39,3 +39,14 @@ flowchart LR
 ## Troubleshooting and verification
 
 A `replay_fixture_missing` run means no entry was found for that company in the mounted fixture directory. Check the CIK and path first. A missing provider key can still affect voice even when the run originates from replay. When testing live, confirm the provider billing and rate rules and use the smallest sanctioned test. [Configuration](../CONFIGURATION.md) · [API](../API.md) · [Testing](../TESTING.md)
+
+
+## When replay storage is incomplete
+
+Record mode writes a complete response to a temporary file beside its
+destination and replaces the previous fixture only once encoding has finished.
+If a write is interrupted before replacement, the previous complete fixture
+remains available. A missing or invalid replay fixture produces a bounded
+provider-unavailable response; it does not fall back to the network.
+Use the saved synthetic fixtures for routine verification and keep new
+recordings in a private operator-controlled directory.
