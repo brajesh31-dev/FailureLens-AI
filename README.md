@@ -7,7 +7,7 @@
 
 FailureLens AI links public-company timelines, evidence-driven financial analysis and competing explanations to source excerpts. Maintained by Brajesh Kumar, also known online as Brajesh, brajesh31 and brajesh31-dev.
 
-[Project site](https://brajesh31-dev.github.io/FailureLens-AI/) · [Documentation](docs/README.md) · [Releases](https://github.com/brajesh31-dev/FailureLens-AI/releases)
+[🌐 Project site](https://brajesh31-dev.github.io/FailureLens-AI/) · [📖 Documentation](docs/README.md) · [🧪 Replay workshop](docs/evidence-review.md) · [Releases](https://github.com/brajesh31-dev/FailureLens-AI/releases)
 
 ## Contents
 
@@ -33,6 +33,8 @@ FailureLens AI links public-company timelines, evidence-driven financial analysi
 **Synthetic replay fixtures demonstrate application behavior and are not real investment research.** WeWork, Bed Bath & Beyond, Bird Global and Carvana represent demonstration scenarios. The fixture's labels, amounts and evidence snippets remain synthetic even when the company is real.
 
 ![Desktop screenshot of the FailureLens AI synthetic replay dashboard](site/screenshots/final-desktop.png)
+
+Try the [saved-case workshop](docs/evidence-review.md) to trace an outcome and a rejected claim to their synthetic evidence before configuring any live providers.
 
 Local screenshots from the working dashboard: [tablet](site/screenshots/final-tablet.png) · [mobile](site/screenshots/final-mobile.png).
 
